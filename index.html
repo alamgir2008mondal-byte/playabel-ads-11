@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>JR ALAMGIR Playable Ad</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{height:100vh;overflow:hidden;color:#fff;animation:bg 10s infinite alternate}
+@keyframes bg{
+0%{background:#0f2027}25%{background:#6a11cb}
+50%{background:#2575fc}75%{background:#11998e}
+100%{background:#ff512f}
+}
+.screen{position:absolute;inset:0;display:none;justify-content:center;align-items:center;flex-direction:column;padding:20px;text-align:center}
+.active{display:flex}
+.card{background:rgba(0,0,0,.35);backdrop-filter:blur(10px);padding:24px;border-radius:24px;max-width:420px;width:95%}
+.btn{border:none;padding:14px 28px;border-radius:40px;font-weight:bold;cursor:pointer}
+.pulse{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.choice{width:90px;height:90px;border:none;border-radius:50%;font-size:42px;margin:8px;cursor:pointer}
+#particles{position:fixed;inset:0;pointer-events:none}
+.p{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff;animation:f 8s linear forwards}
+@keyframes f{from{transform:translateY(100vh)}to{transform:translateY(-120vh)}}
+#winner{margin-top:15px;font-size:28px;color:gold}
+</style>
+</head>
+<body>
+<div id="particles"></div>
+
+<section id="tutorial" class="screen active">
+<div class="card">
+<h1>👑 JR ALAMGIR 👑</h1>
+<h3>How To Play</h3><br>
+<p id="step">✊ Rock beats ✌️ Scissors</p><br>
+<button id="playBtn" class="btn pulse" style="display:none" onclick="startGame()">PLAY NOW</button>
+</div>
+</section>
+
+<section id="game" class="screen">
+<div class="card">
+<h2>Alamgir vs Rohan</h2><br>
+<button class="choice" onclick="play('rock')">✊</button>
+<button class="choice" onclick="play('paper')">✋</button>
+<button class="choice" onclick="play('scissors')">✌️</button>
+<div id="result"></div>
+<div id="winner"></div>
+</div>
+</section>
+
+<section id="install" class="screen">
+<div class="card">
+<h1>🎉 Winner Decided!</h1><br>
+<button class="btn pulse" onclick="window.open('https://play.google.com/store/apps/details?id=air.br.com.semcafe.rockpaperscissorsaction','_blank')">INSTALL NOW</button>
+</div>
+</section>
+
+<script>
+const steps=['✊ Rock beats ✌️ Scissors','✌️ Scissors beats ✋ Paper','✋ Paper beats ✊ Rock'];
+let i=0;
+const timer=setInterval(()=>{
+ i++;
+ if(i<steps.length) document.getElementById('step').textContent=steps[i];
+ else{ clearInterval(timer); document.getElementById('playBtn').style.display='inline-block'; }
+},1500);
+
+function sound(f,d){
+ try{
+  const a=new(window.AudioContext||window.webkitAudioContext)();
+  const o=a.createOscillator(),g=a.createGain();
+  o.connect(g);g.connect(a.destination);g.gain.value=.03;o.frequency.value=f;
+  o.start();setTimeout(()=>o.stop(),d);
+ }catch(e){}
+}
+
+function startGame(){
+ sound(500,100);
+ tutorial.style.display='none';
+ game.style.display='flex';
+}
+
+function play(move){
+ sound(700,100);
+ const arr=['rock','paper','scissors'];
+ let rohan=arr[Math.floor(Math.random()*3)];
+ if(rohan===move) rohan='paper';
+ const alamgirWin=(move==='rock'&&rohan==='scissors')||(move==='paper'&&rohan==='rock')||(move==='scissors'&&rohan==='paper');
+ document.getElementById('result').innerHTML='Alamgir: '+move+'<br>Rohan: '+rohan;
+ document.getElementById('winner').textContent=alamgirWin?'🏆 Alamgir Wins':'🏆 Rohan Wins';
+ setTimeout(()=>{game.style.display='none';install.style.display='flex';},2200);
+}
+
+setInterval(()=>{
+ const p=document.createElement('div');
+ p.className='p';
+ p.style.left=Math.random()*100+'vw';
+ particles.appendChild(p);
+ setTimeout(()=>p.remove(),8000);
+},200);
+</script>
+</body>
+</html>
